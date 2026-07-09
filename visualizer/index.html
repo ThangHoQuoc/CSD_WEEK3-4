@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFS vs Dijkstra — CSD201 RBL Visualizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface2: #21262d;
+            --border: #30363d;
+            --primary: #58a6ff;
+            --green: #3fb950;
+            --yellow: #e3b341;
+            --red: #f85149;
+            --purple: #bc8cff;
+            --text: #e6edf3;
+            --muted: #8b949e;
+            --radius: 10px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+        h1 span { color: var(--primary); }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 260px 1fr 300px;
+            grid-template-rows: 1fr auto;
+            gap: 12px;
+            height: calc(100vh - 120px);
+        }
+
+        /* ─── PANELS ─── */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .panel-title {
+            font-size: .75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--muted);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* ─── CONTROLS ─── */
+        .control-item { margin-bottom: 14px; }
+        label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: 5px; }
+        select, input[type=number] {
+            width: 100%; padding: 8px 10px;
+            background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 6px; color: var(--text); font-size: .85rem;
+            font-family: 'Inter', sans-serif; outline: none;
+        }
+        select:focus, input:focus { border-color: var(--primary); }
+        .row { display: flex; gap: 8px; }
+        .row .control-item { flex: 1; }
+
+        .speed-row { display: flex; align-items: center; gap: 8px; }
+        input[type=range] { flex: 1; accent-color: var(--primary); }
+        .speed-val { font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted); min-width: 50px; text-align: right; }
+
+        .btn-group { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+        button {
+            width: 100%; padding: 10px; border: none; border-radius: 6px;
+            font-family: 'Inter', sans-serif; font-weight: 600; font-size: .85rem;
+            cursor: pointer; transition: all .15s;
+        }
+        .btn-primary { background: var(--primary); color: #0d1117; }
+        .btn-primary:hover { filter: brightness(1.15); }
+        .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--border); }
+        .btn-danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
+        .btn-danger:hover { background: rgba(248,81,73,.12); }
+        button:disabled { opacity: .4; cursor: not-allowed; }
+
+        /* ─── CANVAS ─── */
+        .canvas-panel { grid-row: 1; grid-column: 2; }
+        .legend {
+            display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 10px;
+        }
+        .legend-item { display: flex; align-items: center; gap: 5px; font-size: .75rem; color: var(--muted); }
+        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+        canvas#graph-canvas {
+            flex: 1;
+            background: #0a0e14;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: block;
+            width: 100%;
+        }
+
+        /* ─── RIGHT PANEL ─── */
+        .right-panel { grid-row: 1; grid-column: 3; display: flex; flex-direction: column; gap: 12px; }
+
+        .queue-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .queue-header { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        .queue-list { overflow-y: auto; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+        .q-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 7px 10px; border-radius: 6px;
+            background: var(--surface2); border-left: 3px solid var(--yellow);
+            font-size: .82rem; animation: slideIn .2s ease;
+        }
+        .q-item .qcost { font-family: 'JetBrains Mono', monospace; color: var(--yellow); font-weight: 600; }
+        .q-item.is-source { border-left-color: var(--primary); }
+        .empty-hint { color: var(--muted); font-size: .8rem; margin: auto; text-align: center; }
+
+        .log-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .log-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+        .log-item {
+            font-size: .76rem; font-family: 'JetBrains Mono', monospace;
+            padding: 3px 6px; border-radius: 4px; border-left: 2px solid transparent;
+            line-height: 1.4;
+        }
+        .log-info  { color: var(--muted);   border-left-color: #30363d; }
+        .log-ok    { color: var(--green);    border-left-color: var(--green); }
+        .log-warn  { color: var(--yellow);   border-left-color: var(--yellow); }
+        .log-path  { color: var(--primary);  border-left-color: var(--primary); background: rgba(88,166,255,.07); }
+
+        /* ─── STATS STRIP ─── */
+        .stats-strip {
+            grid-column: 1 / -1;
+            display: flex; gap: 12px;
+        }
+        .stat-card {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 16px;
+        }
+        .stat-label { font-size: .72rem; color: var(--muted); margin-bottom: 4px; }
+        .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 600; }
+        .stat-value.green { color: var(--green); }
+        .stat-value.yellow { color: var(--yellow); }
+        .stat-value.blue { color: var(--primary); }
+        .stat-value.purple { color: var(--purple); }
+
+        @keyframes slideIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+    </style>
+</head>
+<body>
+<h1><span>BFS</span> vs <span>Dijkstra</span> — CSD201 Graph Algorithm Visualizer</h1>
+
+<div class="layout">
+
+    <!-- ── LEFT: CONTROLS ── -->
+    <div class="panel">
+        <div class="panel-title">Settings</div>
+
+        <div class="control-item">
+            <label>Dataset</label>
+            <select id="sel-dataset">
+                <optgroup label="── By Size ──">
+                    <option value="small_sparse">Small Sparse (20 nodes, 40 edges)</option>
+                    <option value="small_dense">Small Dense (20 nodes, 95 edges)</option>
+                    <option value="medium_sparse">Medium Sparse (100 nodes, 200 edges)</option>
+                    <option value="medium_dense">Medium Dense (100 nodes, 2475 edges)</option>
+                    <option value="large_sparse">Large Sparse (1000 nodes) ⚠ upload file</option>
+                    <option value="large_dense">Large Dense (1000 nodes) ⚠ upload file</option>
+                </optgroup>
+                <optgroup label="── By Weight ──">
+                    <option value="unweighted">Unweighted Graph (100 nodes, 200 edges)</option>
+                    <option value="weighted_graph">Weighted Graph (100 nodes, 200 edges)</option>
+                </optgroup>
+                <optgroup label="── Custom ──">
+                    <option value="custom">Upload file (.txt)…</option>
+                </optgroup>
+            </select>
+        </div>
+
+        <div class="control-item" id="upload-box" style="display:none">
+            <label>Choose file</label>
+            <input type="file" id="file-input" accept=".txt" style="width:100%;font-size:.8rem;color:var(--muted);">
+        </div>
+
+        <div class="control-item">
+            <label>Algorithm</label>
+            <select id="sel-algo">
+                <option value="dijkstra">Dijkstra (weighted shortest path)</option>
+                <option value="bfs">BFS (unweighted shortest path)</option>
+            </select>
+        </div>
+
+        <div class="row">
+            <div class="control-item">
+                <label>Start node</label>
+                <input type="number" id="inp-start" value="0" min="0">
+            </div>
+            <div class="control-item">
+                <label>Target node</label>
+                <input type="number" id="inp-target" value="5" min="0">
+            </div>
+        </div>
+
+        <div class="control-item">
+            <label>Animation speed</label>
+            <div class="speed-row">
+                <input type="range" id="inp-speed" min="100" max="2000" step="100" value="700">
+                <span class="speed-val" id="lbl-speed">700 ms</span>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-primary" id="btn-run">▶ Start</button>
+            <button class="btn-secondary" id="btn-step" disabled>→ Step</button>
+            <button class="btn-danger"    id="btn-reset">↺ Reset</button>
+        </div>
+    </div>
+
+    <!-- ── CENTER: CANVAS ── -->
+    <div class="panel canvas-panel">
+        <div class="panel-title" style="margin-bottom:8px">Graph Canvas</div>
+        <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:#475569"></span>Unvisited</span>
+            <span class="legend-item"><span class="dot" style="background:#e3b341"></span>In Queue</span>
+            <span class="legend-item"><span class="dot" style="background:#3fb950"></span>Settled</span>
+            <span class="legend-item"><span class="dot" style="background:#58a6ff"></span>Start</span>
+            <span class="legend-item"><span class="dot" style="background:#f85149"></span>Target</span>
+            <span class="legend-item"><span class="dot" style="background:#bc8cff;border-radius:0;height:3px;width:16px"></span>Shortest Path</span>
+        </div>
+        <canvas id="graph-canvas"></canvas>
+    </div>
+
+    <!-- ── RIGHT: QUEUE + LOG ── -->
+    <div class="right-panel">
+        <div class="queue-box">
+            <div class="queue-header" id="queue-title">Queue / Min-Heap</div>
+            <div class="queue-list" id="queue-list">
+                <span class="empty-hint">Not started yet</span>
+            </div>
+        </div>
+        <div class="log-box">
+            <div class="queue-header">Step Log</div>
+            <div class="log-list" id="log-list">
+                <span class="log-item log-info">Load a dataset and press Start.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── BOTTOM: STATS ── -->
+    <div class="stats-strip">
+        <div class="stat-card">
+            <div class="stat-label">Vertices settled</div>
+            <div class="stat-value green" id="stat-settled">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Edges relaxed</div>
+            <div class="stat-value yellow" id="stat-edges">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Path cost to target</div>
+            <div class="stat-value blue" id="stat-cost">—</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Steps taken</div>
+            <div class="stat-value purple" id="stat-steps">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Algorithm</div>
+            <div class="stat-value" id="stat-algo" style="font-size:.95rem">—</div>
+        </div>
+    </div>
+</div>
+
+<script src="visualizer.js"></script>
+</body>
+</html>

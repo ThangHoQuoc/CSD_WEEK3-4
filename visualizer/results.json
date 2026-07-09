@@ -1,0 +1,130 @@
+[
+  {
+    "dataset": "small_sparse.txt",
+    "vertices": 20,
+    "bfs": {
+      "timeMs": 0.0029,
+      "visitedNodes": 9,
+      "processedEdges": 11,
+      "avgPathCost": 135.25
+    },
+    "dijkstra": {
+      "timeMs": 0.0032,
+      "visitedNodes": 9,
+      "processedEdges": 11,
+      "avgPathCost": 133.50
+    }
+  },
+  {
+    "dataset": "small_dense.txt",
+    "vertices": 20,
+    "bfs": {
+      "timeMs": 0.0017,
+      "visitedNodes": 20,
+      "processedEdges": 95,
+      "avgPathCost": 102.84
+    },
+    "dijkstra": {
+      "timeMs": 0.0040,
+      "visitedNodes": 20,
+      "processedEdges": 95,
+      "avgPathCost": 49.26
+    }
+  },
+  {
+    "dataset": "medium_sparse.txt",
+    "vertices": 100,
+    "bfs": {
+      "timeMs": 0.0093,
+      "visitedNodes": 82,
+      "processedEdges": 164,
+      "avgPathCost": 251.27
+    },
+    "dijkstra": {
+      "timeMs": 0.0130,
+      "visitedNodes": 82,
+      "processedEdges": 164,
+      "avgPathCost": 238.68
+    }
+  },
+  {
+    "dataset": "medium_dense.txt",
+    "vertices": 100,
+    "bfs": {
+      "timeMs": 0.0707,
+      "visitedNodes": 100,
+      "processedEdges": 2475,
+      "avgPathCost": 93.07
+    },
+    "dijkstra": {
+      "timeMs": 0.0453,
+      "visitedNodes": 100,
+      "processedEdges": 2475,
+      "avgPathCost": 34.57
+    }
+  },
+  {
+    "dataset": "large_sparse.txt",
+    "vertices": 1000,
+    "bfs": {
+      "timeMs": 0.0005,
+      "visitedNodes": 5,
+      "processedEdges": 4,
+      "avgPathCost": 91.25
+    },
+    "dijkstra": {
+      "timeMs": 0.0016,
+      "visitedNodes": 5,
+      "processedEdges": 4,
+      "avgPathCost": 91.25
+    }
+  },
+  {
+    "dataset": "large_dense.txt",
+    "vertices": 1000,
+    "bfs": {
+      "timeMs": 4.6316,
+      "visitedNodes": 1000,
+      "processedEdges": 249750,
+      "avgPathCost": 84.62
+    },
+    "dijkstra": {
+      "timeMs": 6.1273,
+      "visitedNodes": 1000,
+      "processedEdges": 249750,
+      "avgPathCost": 7.28
+    }
+  },
+  {
+    "dataset": "unweighted_graph.txt",
+    "vertices": 100,
+    "bfs": {
+      "timeMs": 0.0023,
+      "visitedNodes": 85,
+      "processedEdges": 167,
+      "avgPathCost": 5.19
+    },
+    "dijkstra": {
+      "timeMs": 0.0034,
+      "visitedNodes": 85,
+      "processedEdges": 167,
+      "avgPathCost": 5.19
+    }
+  },
+  {
+    "dataset": "weighted_graph.txt",
+    "vertices": 100,
+    "bfs": {
+      "timeMs": 0.0022,
+      "visitedNodes": 85,
+      "processedEdges": 176,
+      "avgPathCost": 215.75
+    },
+    "dijkstra": {
+      "timeMs": 0.0039,
+      "visitedNodes": 85,
+      "processedEdges": 176,
+      "avgPathCost": 202.11
+    }
+  }
+]
